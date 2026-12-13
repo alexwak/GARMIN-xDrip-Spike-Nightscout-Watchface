@@ -3,8 +3,10 @@
 > **Українською (коротко).** Це форк alexwak/GARMIN-xDrip-Spike-Nightscout-Watchface.
 > Додано підтримку JugglucoNG двома способами (push щосекунди сенсора — див. нижче,
 > і локальний вебсервер), а також повну кастомізацію полів лицьового екрана:
-> поверхи вимкнені за замовчуванням, кроки/пульс/батарею/сповіщення/графік/IOB-COB-TBR
+> поверхи вимкнені за замовчуванням, кроки/пульс/батарею/графік/IOB-COB-TBR
 > можна вмикати й вимикати в налаштуваннях застосунку в Garmin Connect.
+> Налаштування й підписи на годиннику перекладені українською мовою
+> (якщо мова пристрою — українська).
 > Деталі англійською нижче; оригінальний README swissalpine збережено після роздільника.
 
 This fork adds two things to the watch face described in the upstream README
@@ -22,7 +24,7 @@ This fork adds two things to the watch face described in the upstream README
 2. **Customisation.** Every element of the original face can now be toggled in
    the face settings (Garmin Connect app > device > Watch Faces > SugarWatch NG):
    floors climbed (**off by default**, so a vivoactive 6 does not waste space on
-   them), steps with goal bar, heart rate, battery, notifications/alarms, date,
+   them), steps with goal bar, heart rate, battery, date,
    graph, 5-minute delta, reading age, IOB/COB/TBR line, range colouring, low
    power mode, graph window (1-6 h), units (auto/mg/dL/mmol/L), low/high targets
    in either unit, fetch delay, and strict 5-minute polling without alignment.
@@ -83,6 +85,9 @@ troubleshooting/error-code tables.
 
 ## Customisation settings
 
+Settings titles and on-face labels are localised: English by default, Ukrainian
+(resources-ukr) when the device language is Ukrainian.
+
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | Data source | JugglucoNG push | JugglucoNG push / JugglucoNG web server / Nightscout / xDrip+ / AndroidAPS / Spike |
@@ -91,7 +96,7 @@ troubleshooting/error-code tables.
 | Delay after reading | 20 s | How long after an expected reading a poll runs |
 | Strictly every 5 min | off | Disable reading-time alignment |
 | Show floors climbed | **off** | e.g. keep it off on vivoactive 6 |
-| Show steps / heart rate / battery / notifications | on | Bottom data row; hidden items close up |
+| Show steps / heart rate / battery | on | Bottom data row; hidden items close up |
 | Show date / graph / delta / age / IOB-COB-TBR | on | Face elements |
 | Colour glucose by range | on | Off = white glucose value |
 | Low power mode | off | Dim face with time + glucose only (also applies in sleep/AOD) |

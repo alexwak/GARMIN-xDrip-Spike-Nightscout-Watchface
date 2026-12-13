@@ -20,15 +20,27 @@ class FaceView extends WatchUi.WatchFace {
     private var _drawnMinute as Number = -1;
     private var _drawnReadingT as Number = -1;
 
-    private const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    private const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    // Localised on-face strings, loaded in onLayout for the device language.
+    private var _lblSteps as String = "";
+    private var _lblFloors as String = "";
+    private var _lblHr as String = "";
+    private var _lblBatt as String = "";
+    private var _ageNow as String = "";
+    private var _ageMin as String = "m";
+    private var _ageHour as String = "h";
 
     function initialize() {
         WatchFace.initialize();
     }
 
     function onLayout(dc as Dc) as Void {
-        // Layout is computed from the screen size in onUpdate; nothing cached.
+        _lblSteps = WatchUi.loadResource(Rez.Strings.LabelSteps) as String;
+        _lblFloors = WatchUi.loadResource(Rez.Strings.LabelFloors) as String;
+        _lblHr = WatchUi.loadResource(Rez.Strings.LabelHr) as String;
+        _lblBatt = WatchUi.loadResource(Rez.Strings.LabelBatt) as String;
+        _ageNow = WatchUi.loadResource(Rez.Strings.AgeNow) as String;
+        _ageMin = WatchUi.loadResource(Rez.Strings.AgeMin) as String;
+        _ageHour = WatchUi.loadResource(Rez.Strings.AgeHour) as String;
     }
 
     function onEnterSleep() as Void {
@@ -108,21 +120,8 @@ class FaceView extends WatchUi.WatchFace {
         drawTime(dc, cx, timeY, timeFont, settings, Graphics.COLOR_WHITE);
         var cursorY = timeY + dc.getFontHeight(timeFont) * 0.62;
         if (SugarConfig.getBool("ShowDate", true)) {
-            var info = Gregorian.info(now, Gregorian.FORMAT_SHORT);
-            var dow = info.day_of_week;
-            var mon = info.month;
-            var dateStr = "";
-            if (dow instanceof String) {
-                dateStr = dateStr + dow + " ";
-            } else if (dow instanceof Number && dow >= 1 && dow <= 7) {
-                dateStr = dateStr + DOW[dow - 1] + " ";
-            }
-            dateStr = dateStr + info.day.toString() + " ";
-            if (mon instanceof String) {
-                dateStr = dateStr + mon;
-            } else if (mon instanceof Number && mon >= 1 && mon <= 12) {
-                dateStr = dateStr + MON[mon - 1];
-            }
+            var info = Gregorian.info(now, Gregorian.FORMAT_MEDIUM);
+            var dateStr = info.day_of_week + " " + info.day.toString() + " " + info.month + " ";
             centered(dc, cx, cursorY + 6, Graphics.FONT_TINY, dateStr, Graphics.COLOR_LT_GRAY);
             cursorY = cursorY + dc.getFontHeight(Graphics.FONT_TINY) + 10;
         }
@@ -304,26 +303,16 @@ class FaceView extends WatchUi.WatchFace {
     private function drawFields(dc as Dc, w as Number, h as Number, cx as Number) as Void {
         var fields = [];
         if (SugarConfig.getBool("ShowSteps", true)) {
-            fields.add(["STEPS", stepsText()]);
+            fields.add([_lblSteps, stepsText()]);
         }
         if (SugarConfig.getBool("ShowFloors", false)) {
-            fields.add(["FLOORS", floorsText()]);
+            fields.add([_lblFloors, floorsText()]);
         }
         if (SugarConfig.getBool("ShowHeartRate", true)) {
-            fields.add(["HR", heartRateText()]);
+            fields.add([_lblHr, heartRateText()]);
         }
         if (SugarConfig.getBool("ShowBattery", true)) {
-            fields.add(["BATT", System.getSystemStats().battery.format("%d") + "%"]);
-        }
-        if (SugarConfig.getBool("ShowNotifications", true)) {
-            var ds = System.getDeviceSettings();
-            var n = (ds has :notificationCount) ? ds.notificationCount : 0;
-            var a = (ds has :alarmCount) ? ds.alarmCount : 0;
-            if (a > 0) {
-                fields.add(["NOTIF", n.format("%d") + "/" + a.format("%d")]);
-            } else {
-                fields.add(["NOTIF", n.format("%d")]);
-            }
+            fields.add([_lblBatt, System.getSystemStats().battery.format("%d") + "%"]);
         }
         if (fields.size() == 0) {
             return;
@@ -400,13 +389,13 @@ class FaceView extends WatchUi.WatchFace {
 
     private function fmtAge(ageSec as Number) as String {
         if (ageSec < 60) {
-            return "now";
+            return _ageNow;
         }
         var mins = ageSec / 60;
         if (mins < 60) {
-            return mins.toString() + "m";
+            return mins.toString() + _ageMin;
         }
-        return (mins / 60) + "h";
+        return (mins / 60).toString() + _ageHour;
     }
 
     private function rangeColor(mgdl as Number) as Number {
@@ -442,14 +431,14 @@ class FaceView extends WatchUi.WatchFace {
             return "";
         }
         var kind = err[0].toNumber();
-        if (kind == SugarConfig.ERR_NO_URL) { return "Set Nightscout URL"; }
-        if (kind == SugarConfig.ERR_NO_READINGS) { return "No readings"; }
-        if (kind == SugarConfig.ERR_PHONE) { return "Phone not connected"; }
-        if (kind == SugarConfig.ERR_TIMEOUT) { return "Timed out"; }
-        if (kind == SugarConfig.ERR_TOO_LARGE) { return "Data too large"; }
-        if (kind == SugarConfig.ERR_TOKEN) { return "Token refused"; }
-        if (kind == SugarConfig.ERR_NOT_FOUND) { return "Check source settings"; }
-        return "Error " + err[1].toNumber().toString();
+        if (kind == SugarConfig.ERR_NO_URL) { return WatchUi.loadResource(Rez.Strings.ErrNoUrl) as String; }
+        if (kind == SugarConfig.ERR_NO_READINGS) { return WatchUi.loadResource(Rez.Strings.ErrNoReadings) as String; }
+        if (kind == SugarConfig.ERR_PHONE) { return WatchUi.loadResource(Rez.Strings.ErrPhone) as String; }
+        if (kind == SugarConfig.ERR_TIMEOUT) { return WatchUi.loadResource(Rez.Strings.ErrTimeout) as String; }
+        if (kind == SugarConfig.ERR_TOO_LARGE) { return WatchUi.loadResource(Rez.Strings.ErrTooLarge) as String; }
+        if (kind == SugarConfig.ERR_TOKEN) { return WatchUi.loadResource(Rez.Strings.ErrToken) as String; }
+        if (kind == SugarConfig.ERR_NOT_FOUND) { return WatchUi.loadResource(Rez.Strings.ErrNotFound) as String; }
+        return WatchUi.loadResource(Rez.Strings.ErrGeneric) as String + " " + err[1].toNumber().toString();
     }
 
     private function stepsText() as String {

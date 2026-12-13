@@ -13,7 +13,6 @@
         <property id="ShowSteps" type="boolean">true</property>
         <property id="ShowHeartRate" type="boolean">true</property>
         <property id="ShowBattery" type="boolean">true</property>
-        <property id="ShowNotifications" type="boolean">true</property>
         <property id="ShowDate" type="boolean">true</property>
         <property id="ShowGraph" type="boolean">true</property>
         <property id="ShowDelta" type="boolean">true</property>

@@ -46,7 +46,6 @@
     <label><input type="checkbox" id="fSteps" checked> Кроки + смуга цілі</label>
     <label><input type="checkbox" id="fHr" checked> Пульс</label>
     <label><input type="checkbox" id="fBatt" checked> Батарея</label>
-    <label><input type="checkbox" id="fNotif" checked> Сповіщення / будильники</label>
     <label><input type="checkbox" id="fDate" checked> Дата</label>
     <label><input type="checkbox" id="fGraph" checked> Графік</label>
     <label><input type="checkbox" id="fDelta" checked> Delta за 5 хв</label>
@@ -102,8 +101,8 @@
   }
   function fmtDate(sec){
     var d = new Date(sec*1000);
-    var dow = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()];
-    var mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
+    var dow = ['Нд','Пн','Вт','Ср','Чт','Пт','Сб'][d.getDay()];
+    var mon = ['січ','лют','бер','квіт','трав','черв','лип','серп','вер','жовт','лист','груд'][d.getMonth()];
     return dow+' '+d.getDate()+' '+mon;
   }
   function rangeColor(m){
@@ -118,9 +117,9 @@
     return s + (mmol ? (a/MMOL).toFixed(1) : String(a));
   }
   function fmtAge(sec){
-    if (sec < 60) return 'now';
+    if (sec < 60) return 'зараз';
     var mins = Math.floor(sec/60);
-    return mins < 60 ? mins+'m' : Math.floor(mins/60)+'h';
+    return mins < 60 ? mins+' хв' : Math.floor(mins/60)+' год';
   }
   function opt(id){ return document.getElementById(id).checked; }
   function text(str,x,y,font,color){
@@ -194,11 +193,10 @@
     }
     if (opt('fLoop')) text('IOB 1.4 | COB 32g | TBR 0.85', cx, H*0.802, '500 27px Arial', '#9aa0a6');
     var fields = [];
-    if (opt('fSteps')) fields.push(['STEPS','8,432']);
-    if (opt('fFloors')) fields.push(['FLOORS','7']);
-    if (opt('fHr')) fields.push(['HR','72']);
-    if (opt('fBatt')) fields.push(['BATT','68%']);
-    if (opt('fNotif')) fields.push(['NOTIF','3/1']);
+    if (opt('fSteps')) fields.push(['КРОКИ','8,432']);
+    if (opt('fFloors')) fields.push(['ПОВЕРХИ','7']);
+    if (opt('fHr')) fields.push(['ПУЛЬС','72']);
+    if (opt('fBatt')) fields.push(['БАТ','68%']);
     if (fields.length){
       var x0=W*0.21, x1=W*0.79, slot=(x1-x0)/fields.length;
       for (var j=0;j<fields.length;j++){
@@ -237,7 +235,7 @@
   document.getElementById('tickBtn').addEventListener('click', function(){
     simNow = lastReadingT + 60; addReading(); draw();
   });
-  ['fFloors','fSteps','fHr','fBatt','fNotif','fDate','fGraph','fDelta','fAge','fLoop','fColor','fLowPower','pushOff'].forEach(function(id){
+  ['fFloors','fSteps','fHr','fBatt','fDate','fGraph','fDelta','fAge','fLoop','fColor','fLowPower','pushOff'].forEach(function(id){
     document.getElementById(id).addEventListener('change', draw);
   });
   document.getElementById('uMmol').addEventListener('click', function(){ mmol=true; this.classList.add('on'); document.getElementById('uMgdl').classList.remove('on'); draw(); });

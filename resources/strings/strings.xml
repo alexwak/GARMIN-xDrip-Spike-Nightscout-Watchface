@@ -22,7 +22,6 @@
     <string id="ShowStepsTitle">Show steps</string>
     <string id="ShowHrTitle">Show heart rate</string>
     <string id="ShowBatteryTitle">Show battery</string>
-    <string id="ShowNotifTitle">Show notifications</string>
     <string id="ShowDateTitle">Show date</string>
     <string id="ShowGraphTitle">Show graph</string>
     <string id="ShowDeltaTitle">Show 5-min delta</string>
@@ -31,4 +30,19 @@
     <string id="ColorizeTitle">Colour glucose by range</string>
     <string id="LowPowerTitle">Low power mode (dim face)</string>
     <string id="GraphHoursTitle">Graph window (hours)</string>
+    <string id="LabelSteps">STEPS</string>
+    <string id="LabelFloors">FLOORS</string>
+    <string id="LabelHr">HR</string>
+    <string id="LabelBatt">BATT</string>
+    <string id="AgeNow">now</string>
+    <string id="AgeMin">m</string>
+    <string id="AgeHour">h</string>
+    <string id="ErrNoUrl">Set Nightscout URL</string>
+    <string id="ErrNoReadings">No readings</string>
+    <string id="ErrPhone">Phone not connected</string>
+    <string id="ErrTimeout">Timed out</string>
+    <string id="ErrTooLarge">Data too large</string>
+    <string id="ErrToken">Token refused</string>
+    <string id="ErrNotFound">Check source settings</string>
+    <string id="ErrGeneric">Error</string>
 </resources>

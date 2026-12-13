@@ -51,9 +51,6 @@
         <setting propertyKey="@Properties.ShowBattery" title="@Strings.ShowBatteryTitle">
             <settingConfig type="boolean"/>
         </setting>
-        <setting propertyKey="@Properties.ShowNotifications" title="@Strings.ShowNotifTitle">
-            <settingConfig type="boolean"/>
-        </setting>
         <setting propertyKey="@Properties.ShowDate" title="@Strings.ShowDateTitle">
             <settingConfig type="boolean"/>
         </setting>
