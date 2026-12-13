@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string id="AppName">SugarWatch NG</string>
+    <string id="DataSourceTitle">Data source</string>
+    <string id="SrcJugPush">JugglucoNG push (every reading)</string>
+    <string id="SrcJugWeb">JugglucoNG web server</string>
+    <string id="SrcNightscout">Nightscout</string>
+    <string id="SrcXdrip">xDrip+ (Android)</string>
+    <string id="SrcAaps">AndroidAPS</string>
+    <string id="SrcSpike">Spike (iOS)</string>
+    <string id="NightscoutUrlTitle">Nightscout URL</string>
+    <string id="NightscoutTokenTitle">Nightscout token</string>
+    <string id="UnitsTitle">Units</string>
+    <string id="UnitsAuto">Auto (from source)</string>
+    <string id="UnitsMgdl">mg/dL</string>
+    <string id="UnitsMmol">mmol/L</string>
+    <string id="LowTitle">Low target</string>
+    <string id="HighTitle">High target</string>
+    <string id="DelayTitle">Delay after reading (seconds)</string>
+    <string id="StrictTitle">Strictly every 5 min (no alignment)</string>
+    <string id="ShowFloorsTitle">Show floors climbed</string>
+    <string id="ShowStepsTitle">Show steps</string>
+    <string id="ShowHrTitle">Show heart rate</string>
+    <string id="ShowBatteryTitle">Show battery</string>
+    <string id="ShowNotifTitle">Show notifications</string>
+    <string id="ShowDateTitle">Show date</string>
+    <string id="ShowGraphTitle">Show graph</string>
+    <string id="ShowDeltaTitle">Show 5-min delta</string>
+    <string id="ShowAgeTitle">Show reading age</string>
+    <string id="ShowLoopTitle">Show IOB / COB / TBR</string>
+    <string id="ColorizeTitle">Colour glucose by range</string>
+    <string id="LowPowerTitle">Low power mode (dim face)</string>
+    <string id="GraphHoursTitle">Graph window (hours)</string>
+</resources>

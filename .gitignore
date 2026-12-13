@@ -1,0 +1,9 @@
+# Connect IQ build output and signing keys: never commit either.
+bin/
+dist/
+*.der
+*.pem
+*.prg
+*.iq
+.connectiq/
+.DS_Store

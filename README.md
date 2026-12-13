@@ -1,3 +1,140 @@
+# SugarWatch NG — fork with JugglucoNG support and a customisable face
+
+> **Українською (коротко).** Це форк alexwak/GARMIN-xDrip-Spike-Nightscout-Watchface.
+> Додано підтримку JugglucoNG двома способами (push щосекунди сенсора — див. нижче,
+> і локальний вебсервер), а також повну кастомізацію полів лицьового екрана:
+> поверхи вимкнені за замовчуванням, кроки/пульс/батарею/сповіщення/графік/IOB-COB-TBR
+> можна вмикати й вимикати в налаштуваннях застосунку в Garmin Connect.
+> Деталі англійською нижче; оригінальний README swissalpine збережено після роздільника.
+
+This fork adds two things to the watch face described in the upstream README
+(which is kept verbatim at the bottom of this file):
+
+1. **JugglucoNG support, including a value every reading.** JugglucoNG can push
+   readings to a Connect IQ app through the Garmin Connect IQ Mobile SDK (the
+   Kerfstok wire protocol it inherited from Juggluco). This face implements
+   that receiver, so a 1-minute sensor (for example Libre 3 via JugglucoNG)
+   updates the face **every minute**, bypassing the 5-minute background polling
+   limit that applies to every HTTP source. The face also polls JugglucoNG's
+   xDrip-compatible web server (port 17580, field JugglucoNG web server, or as
+   an automatic fallback behind the push source) and replies to the phone's
+   history sync (PUTNUMS/GOTNUMS) so the graph fills in.
+2. **Customisation.** Every element of the original face can now be toggled in
+   the face settings (Garmin Connect app > device > Watch Faces > SugarWatch NG):
+   floors climbed (**off by default**, so a vivoactive 6 does not waste space on
+   them), steps with goal bar, heart rate, battery, notifications/alarms, date,
+   graph, 5-minute delta, reading age, IOB/COB/TBR line, range colouring, low
+   power mode, graph window (1-6 h), units (auto/mg/dL/mmol/L), low/high targets
+   in either unit, fetch delay, and strict 5-minute polling without alignment.
+   Hidden fields close up and the remaining ones spread out.
+
+The upstream repository contains only a README (no source code and no licence),
+so this fork's Monkey C sources under source/ are a new, original implementation
+of the face described there — not the upstream author's code, which is not in
+this repository. It keeps the upstream behaviour for the classic sources
+(xDrip+, AndroidAPS, Spike, Nightscout, polling aligned to just after the next
+reading) and adds the JugglucoNG paths above. Not a medical device: never make a
+treatment decision from a watch reading; always verify with your CGM app/meter.
+
+## JugglucoNG setup
+
+### Push, a new value every reading (recommended)
+
+1. Install this watch face on the watch (developer build, see Building below)
+   and select it as the active watch face.
+2. In JugglucoNG on the phone open the Garmin/Kerfstok settings
+   (Settings > Watch > Garmin Connect IQ / Kerfstok), enable the Garmin
+   integration, and enable sending glucose to the watch.
+3. Set the Garmin Watch app ID in JugglucoNG to this face's id, without dashes:
+
+   7139B45CCBE94C88A839761B8DA7D21D
+
+   (GarminStatus > Config > ID in JugglucoNG; the field only accepts 32 hex
+   characters. The default id points at the Kerfstok store app, not at this
+   face, so this step is required.)
+4. In the face settings (Garmin Connect app) set Data source to
+   "JugglucoNG push (every reading)".
+5. Keep Garmin Connect running in the background and exempt both it and
+   JugglucoNG from battery optimisation (see dontkillmyapp.com for your phone).
+
+While this face is the active watch face, each new sensor reading is pushed to
+the watch as it arrives — every minute for 1-minute sensors — and queued
+messages are delivered promptly. The face acknowledges every message and
+answers the phone's history sync; if pushes stop for over 90 seconds it re-asks
+the phone to start sending.
+
+### Web server fallback (polling, at most every 5 minutes)
+
+1. In JugglucoNG enable its web server (the xDrip-compatible HTTP server on
+   port 17580, "active"; "local only" is fine).
+2. In the face settings pick "JugglucoNG web server" — or keep the push source,
+   which still polls this server roughly every 5 minutes to backfill the graph
+   and to cover push interruptions. Poll errors are ignored while push data is
+   fresh.
+
+## Other data sources
+
+Unchanged from upstream: xDrip+ (enable its web server; face polls
+127.0.0.1:17580), AndroidAPS (enable the Garmin plugin; 127.0.0.1:28891, shows
+IOB/COB/TBR when the plugin sends them), Spike on iOS (enable its internal HTTP
+server; 127.0.0.1:1979) and Nightscout (URL without https:// plus an optional
+readable access token). See the upstream README below for their setup and the
+troubleshooting/error-code tables.
+
+## Customisation settings
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| Data source | JugglucoNG push | JugglucoNG push / JugglucoNG web server / Nightscout / xDrip+ / AndroidAPS / Spike |
+| Units | Auto | Auto (phone/source unit), mg/dL or mmol/L |
+| Low / High target | 70 / 180 | In either unit: under 30 means mmol/L |
+| Delay after reading | 20 s | How long after an expected reading a poll runs |
+| Strictly every 5 min | off | Disable reading-time alignment |
+| Show floors climbed | **off** | e.g. keep it off on vivoactive 6 |
+| Show steps / heart rate / battery / notifications | on | Bottom data row; hidden items close up |
+| Show date / graph / delta / age / IOB-COB-TBR | on | Face elements |
+| Colour glucose by range | on | Off = white glucose value |
+| Low power mode | off | Dim face with time + glucose only (also applies in sleep/AOD) |
+| Graph window | 3 h | 1-6 hours |
+
+## Building
+
+Needs the Connect IQ SDK (built and CI-checked with 9.1.0) with the manifest
+devices installed, plus a developer key. Garmin serves SDK device files only to
+a signed-in account, e.g. through the community connect-iq-sdk-manager CLI:
+
+    connect-iq-sdk-manager agreement accept --agreement-hash=<hash>
+    connect-iq-sdk-manager login
+    connect-iq-sdk-manager sdk set 9.1.0
+    connect-iq-sdk-manager device download --manifest=manifest.xml
+
+Generate a key once (never commit it) and build:
+
+    openssl genrsa -out developer_key.pem 4096
+    openssl pkcs8 -topk8 -inform PEM -outform DER -in developer_key.pem -out developer_key.der -nocrypt
+    monkeyc -d vivoactive6 -f monkey.jungle -o bin/SugarWatchNG.prg -y developer_key.der -w
+    monkeyc -e -r -f monkey.jungle -o dist/SugarWatchNG.iq -y developer_key.der -w
+
+The GitHub Actions workflow (.github/workflows/build.yml) does the same build
+for every manifest device when the GARMIN_USERNAME / GARMIN_PASSWORD /
+CIQ_AGREEMENT_HASH secrets are present, and validates the XML resources either
+way. A signed .iq can be copied to the watch (GARMIN/APPS over USB) or installed
+from the Connect IQ app on the phone.
+
+## Credits and licence notes
+
+Upstream watch face and README: swissalpine (store app; this repository's
+original README is reproduced below unchanged). JugglucoNG push protocol:
+ctqvva/JugglucoNG (GPL-3.0), originally Juggluco by Jaap Korthals Altes — the
+message kind codes and shapes in source/JugPush.mc mirror its nums/AllData
+sender; the receiver here is original code written against that wire format.
+CI setup adapted from AlFontal/dotscout-garmin (MIT). Garmin, Connect IQ and
+device names are trademarks of Garmin Ltd.
+
+---
+
+# Original upstream README (swissalpine), unchanged
+
 # **GARMIN-xDrip-Spike-Nightscout-Watchface**
 
 xDrip-Spike-Spike-Nightscout-Watchface gets your CGM bloodglucose readings directly to your wrist! 

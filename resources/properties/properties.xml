@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <properties>
+        <property id="DataSource" type="number">5</property>
+        <property id="NightscoutUrl" type="string"></property>
+        <property id="NightscoutToken" type="string"></property>
+        <property id="Units" type="number">0</property>
+        <property id="Low" type="float">70</property>
+        <property id="High" type="float">180</property>
+        <property id="DelaySec" type="number">20</property>
+        <property id="StrictFiveMin" type="boolean">false</property>
+        <property id="ShowFloors" type="boolean">false</property>
+        <property id="ShowSteps" type="boolean">true</property>
+        <property id="ShowHeartRate" type="boolean">true</property>
+        <property id="ShowBattery" type="boolean">true</property>
+        <property id="ShowNotifications" type="boolean">true</property>
+        <property id="ShowDate" type="boolean">true</property>
+        <property id="ShowGraph" type="boolean">true</property>
+        <property id="ShowDelta" type="boolean">true</property>
+        <property id="ShowAge" type="boolean">true</property>
+        <property id="ShowLoop" type="boolean">true</property>
+        <property id="ColorizeBg" type="boolean">true</property>
+        <property id="LowPowerMode" type="boolean">false</property>
+        <property id="GraphHours" type="number">3</property>
+    </properties>
+</resources>

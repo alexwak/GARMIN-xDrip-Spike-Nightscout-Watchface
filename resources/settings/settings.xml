@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <settings>
+        <setting propertyKey="@Properties.DataSource" title="@Strings.DataSourceTitle">
+            <settingConfig type="list">
+                <listEntry value="5">@Strings.SrcJugPush</listEntry>
+                <listEntry value="4">@Strings.SrcJugWeb</listEntry>
+                <listEntry value="0">@Strings.SrcNightscout</listEntry>
+                <listEntry value="1">@Strings.SrcXdrip</listEntry>
+                <listEntry value="2">@Strings.SrcAaps</listEntry>
+                <listEntry value="3">@Strings.SrcSpike</listEntry>
+            </settingConfig>
+        </setting>
+        <setting propertyKey="@Properties.NightscoutUrl" title="@Strings.NightscoutUrlTitle">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.NightscoutToken" title="@Strings.NightscoutTokenTitle">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Units" title="@Strings.UnitsTitle">
+            <settingConfig type="list">
+                <listEntry value="0">@Strings.UnitsAuto</listEntry>
+                <listEntry value="1">@Strings.UnitsMgdl</listEntry>
+                <listEntry value="2">@Strings.UnitsMmol</listEntry>
+            </settingConfig>
+        </setting>
+        <setting propertyKey="@Properties.Low" title="@Strings.LowTitle">
+            <settingConfig type="numeric" min="2" max="150"/>
+        </setting>
+        <setting propertyKey="@Properties.High" title="@Strings.HighTitle">
+            <settingConfig type="numeric" min="5" max="400"/>
+        </setting>
+        <setting propertyKey="@Properties.DelaySec" title="@Strings.DelayTitle">
+            <settingConfig type="numeric" min="0" max="120"/>
+        </setting>
+        <setting propertyKey="@Properties.GraphHours" title="@Strings.GraphHoursTitle">
+            <settingConfig type="numeric" min="1" max="6"/>
+        </setting>
+        <setting propertyKey="@Properties.StrictFiveMin" title="@Strings.StrictTitle">
+            <settingConfig type="boolean"/>
+        </setting>
+        <setting propertyKey="@Properties.ShowFloors" title="@Strings.ShowFloorsTitle">
+            <settingConfig type="boolean"/>
+        </setting>
+        <setting propertyKey="@Properties.ShowSteps" title="@Strings.ShowStepsTitle">
+            <settingConfig type="boolean"/>
+        </setting>
+        <setting propertyKey="@Properties.ShowHeartRate" title="@Strings.ShowHrTitle">
+            <settingConfig type="boolean"/>
+        </setting>
+        <setting propertyKey="@Properties.ShowBattery" title="@Strings.ShowBatteryTitle">
+            <settingConfig type="boolean"/>
+        </setting>
+        <setting propertyKey="@Properties.ShowNotifications" title="@Strings.ShowNotifTitle">
+            <settingConfig type="boolean"/>
+        </setting>
+        <setting propertyKey="@Properties.ShowDate" title="@Strings.ShowDateTitle">
+            <settingConfig type="boolean"/>
+        </setting>
+        <setting propertyKey="@Properties.ShowGraph" title="@Strings.ShowGraphTitle">
+            <settingConfig type="boolean"/>
+        </setting>
+        <setting propertyKey="@Properties.ShowDelta" title="@Strings.ShowDeltaTitle">
+            <settingConfig type="boolean"/>
+        </setting>
+        <setting propertyKey="@Properties.ShowAge" title="@Strings.ShowAgeTitle">
+            <settingConfig type="boolean"/>
+        </setting>
+        <setting propertyKey="@Properties.ShowLoop" title="@Strings.ShowLoopTitle">
+            <settingConfig type="boolean"/>
+        </setting>
+        <setting propertyKey="@Properties.ColorizeBg" title="@Strings.ColorizeTitle">
+            <settingConfig type="boolean"/>
+        </setting>
+        <setting propertyKey="@Properties.LowPowerMode" title="@Strings.LowPowerTitle">
+            <settingConfig type="boolean"/>
+        </setting>
+    </settings>
+</resources>
