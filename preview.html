@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SugarWatch NG — макет для vivoactive 6</title>
+<style>
+  body { margin:0; font-family:-apple-system, Arial, sans-serif; background:#101216; color:#e8eaed; }
+  .wrap { display:flex; gap:28px; align-items:flex-start; padding:24px; flex-wrap:wrap; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .sub { color:#9aa0a6; font-size:13px; margin-bottom:14px; max-width:430px; }
+  .watch { width:430px; height:430px; border-radius:50%; background:#000; box-shadow:0 0 0 10px #2a2d33, 0 18px 50px rgba(0,0,0,.6); flex:none; }
+  canvas { width:430px; height:430px; display:block; border-radius:50%; }
+  .panel { width:320px; background:#1a1d23; border-radius:14px; padding:16px 18px; }
+  .panel h2 { font-size:14px; margin:14px 0 8px; color:#c7ccd4; text-transform:uppercase; letter-spacing:.06em; }
+  .panel h2:first-child { margin-top:0; }
+  label { display:flex; align-items:center; gap:9px; padding:5px 0; font-size:15px; cursor:pointer; }
+  label input { width:18px; height:18px; accent-color:#2fae72; }
+  .btns { display:flex; gap:10px; flex-wrap:wrap; margin:10px 0 4px; }
+  button { background:#2fae72; color:#04120a; border:0; border-radius:10px; padding:10px 14px; font-size:14px; font-weight:700; cursor:pointer; }
+  button.secondary { background:#333842; color:#e8eaed; }
+  .log { font-family:ui-monospace, Menlo, monospace; font-size:12.5px; color:#9fd8ba; background:#0b0e11; border-radius:10px; padding:10px 12px; height:128px; overflow:hidden; }
+  .log div { padding:1.5px 0; }
+  .note { font-size:12.5px; color:#9aa0a6; line-height:1.45; }
+  .seg { display:flex; gap:8px; }
+  .seg button { flex:1; background:#333842; color:#e8eaed; }
+  .seg button.on { background:#2fae72; color:#04120a; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>SugarWatch NG — як виглядатиме на vivoactive 6</h1>
+    <div class="sub">Макет за тими самими пропорціями, що в коді фейсу (390×390). Час і показання йдуть у прискоренні ×60: нове значення цукру — щохвилини, як у JugglucoNG push. Поклацайте налаштування праворуч.</div>
+    <div class="watch"><canvas id="cv" width="780" height="780"></canvas></div>
+  </div>
+  <div class="panel">
+    <h2>Відтворення</h2>
+    <div class="btns">
+      <button id="playBtn" class="secondary">⏸ Пауза</button>
+      <button id="tickBtn">＋ 1 показання зараз</button>
+    </div>
+    <label><input type="checkbox" id="pushOff"> Push зупинено (імітація втрати зв'язку)</label>
+    <h2>Кастомізація (як у Garmin Connect)</h2>
+    <label><input type="checkbox" id="fFloors"> Показувати поверхи (за замовчуванням ВИМК.)</label>
+    <label><input type="checkbox" id="fSteps" checked> Кроки + смуга цілі</label>
+    <label><input type="checkbox" id="fHr" checked> Пульс</label>
+    <label><input type="checkbox" id="fBatt" checked> Батарея</label>
+    <label><input type="checkbox" id="fNotif" checked> Сповіщення / будильники</label>
+    <label><input type="checkbox" id="fDate" checked> Дата</label>
+    <label><input type="checkbox" id="fGraph" checked> Графік</label>
+    <label><input type="checkbox" id="fDelta" checked> Delta за 5 хв</label>
+    <label><input type="checkbox" id="fAge" checked> Вік показання</label>
+    <label><input type="checkbox" id="fLoop" checked> IOB / COB / TBR</label>
+    <label><input type="checkbox" id="fColor" checked> Кольори за діапазоном цукру</label>
+    <label><input type="checkbox" id="fLowPower"> Low power (тьмяний фейс)</label>
+    <h2>Одиниці</h2>
+    <div class="seg">
+      <button id="uMmol" class="on">mmol/L</button>
+      <button id="uMgdl">mg/dL</button>
+    </div>
+    <h2>Останні push від JugglucoNG</h2>
+    <div class="log" id="log"></div>
+    <p class="note">Це не симулятор Garmin, а веб-макет компонування: цифри, графік і переходи полінгу/віку показання повторюють логіку <span style="font-family:ui-monospace,monospace">source/FaceView.mc</span>. Справжній вигляд шрифтів на годиннику може трохи відрізнятися.</p>
+  </div>
+</div>
+<script>
+(function(){
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var W = 780, H = 780, cx = W/2;
+  var MMOL = 18.0182, LOW = 70, HIGH = 180;
+  var seed = 42;
+  function rnd(){ seed = (seed*1103515245 + 12345) % 2147483648; return seed/2147483648; }
+  // Історія: 3 години щохвилинних точок (mg/dl)
+  var hist = [];
+  var v = 104;
+  var t0 = Math.floor(Date.now()/60000)*60;
+  for (var i=0;i<180;i++){
+    var wave = Math.sin(i/27)*16 + Math.sin(i/9)*5;
+    v = 108 + wave + (rnd()-0.5)*7;
+    if (i>120) v += (i-120)*0.28; // підйом в кінці
+    hist.push([t0-(179-i)*60, Math.round(v)]);
+  }
+  var simNow = t0 + 20; // секунд
+  var lastReadingT = t0;
+  var playing = true;
+  var mmol = true;
+  var pushLog = [];
+  function val(){ return hist[hist.length-1][1]; }
+  function delta5(){ return val() - hist[hist.length-6][1]; }
+  function rate1(){ return (val() - hist[hist.length-4][1]) / 3; }
+  function dirIdx(){
+    var r = rate1();
+    if (r <= -3) return -3; if (r <= -2) return -2; if (r <= -1) return -1;
+    if (r < 1) return 0; if (r < 2) return 1; if (r < 3) return 2; return 3;
+  }
+  function fmtClock(sec){
+    var d = new Date(sec*1000);
+    var hh = d.getHours(), mm = d.getMinutes();
+    return (hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;
+  }
+  function fmtDate(sec){
+    var d = new Date(sec*1000);
+    var dow = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()];
+    var mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
+    return dow+' '+d.getDate()+' '+mon;
+  }
+  function rangeColor(m){
+    if (m < LOW) return '#ff3b30';
+    if (m <= HIGH) return '#35d07f';
+    if (m <= 250) return '#ffaa00';
+    return '#ff9500';
+  }
+  function fmtVal(m){ return mmol ? (m/MMOL).toFixed(1) : String(m); }
+  function fmtDelta(d){
+    var s = d>=0?'+':'-', a = Math.abs(d);
+    return s + (mmol ? (a/MMOL).toFixed(1) : String(a));
+  }
+  function fmtAge(sec){
+    if (sec < 60) return 'now';
+    var mins = Math.floor(sec/60);
+    return mins < 60 ? mins+'m' : Math.floor(mins/60)+'h';
+  }
+  function opt(id){ return document.getElementById(id).checked; }
+  function text(str,x,y,font,color){
+    ctx.font = font; ctx.fillStyle = color; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(str,x,y);
+  }
+  function arrow(x,y,size,idx,color){
+    var deg = { '-3':90,'-2':70,'-1':40,'0':0,'1':-40,'2':-70,'3':-90 }[idx];
+    var rad = deg*Math.PI/180, ux = Math.cos(rad), uy = Math.sin(rad);
+    ctx.fillStyle = color; ctx.beginPath();
+    ctx.moveTo(x+ux*size, y+uy*size);
+    ctx.lineTo(x-ux*size*0.55-uy*size*0.45, y-uy*size*0.55+ux*size*0.45);
+    ctx.lineTo(x-ux*size*0.55, y-uy*size*0.55);
+    ctx.lineTo(x-ux*size*0.55+uy*size*0.45, y-uy*size*0.55-ux*size*0.45);
+    ctx.closePath(); ctx.fill();
+  }
+  function dashed(x0,x1,y,color){
+    ctx.strokeStyle=color; ctx.lineWidth=2; ctx.beginPath();
+    for (var x=x0;x+10<=x1;x+=18){ ctx.moveTo(x,y); ctx.lineTo(x+10,y); }
+    ctx.stroke();
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
+    var m = val(), ageSec = simNow - lastReadingT;
+    var stale = ageSec > 180;
+    var gcol = stale ? '#8a8d93' : (opt('fColor') ? rangeColor(m) : '#ffffff');
+    var timeFont = '600 104px -apple-system, Arial, sans-serif';
+    if (opt('fLowPower')) {
+      text(fmtClock(simNow), cx, H*0.34, timeFont, '#ffffff');
+      text(fmtVal(m), cx, H*0.60, '800 150px -apple-system, Arial, sans-serif', gcol);
+      ctx.fillStyle=gcol; ctx.fillRect(W*0.30, H*0.72, W*0.40, 5);
+      if (opt('fAge')) text(fmtAge(ageSec), cx, H*0.79, '500 34px Arial', '#8a8d93');
+      return;
+    }
+    text(fmtClock(simNow), cx, H*0.155, timeFont, '#ffffff');
+    var curY = H*0.155 + 82;
+    if (opt('fDate')) { text(fmtDate(simNow), cx, curY+6, '500 30px Arial', '#c9ced6'); curY += 118; }
+    var gFont = '800 148px -apple-system, Arial, sans-serif';
+    text(fmtVal(m), cx, curY, gFont, gcol);
+    var halfW = ctx.measureText(fmtVal(m)).width/2;
+    // міряємо саме цим шрифтом
+    ctx.font = gFont; halfW = ctx.measureText(fmtVal(m)).width/2;
+    var di = dirIdx();
+    arrow(cx+halfW+52, curY, 52, di, gcol);
+    if (Math.abs(di)>=2) arrow(cx+halfW+118, curY, 42, di, gcol);
+    curY += 104;
+    var parts = [];
+    if (opt('fDelta')) parts.push(fmtDelta(delta5()));
+    if (opt('fAge')) parts.push(fmtAge(ageSec));
+    parts.push(mmol?'mmol/L':'mg/dL');
+    text(parts.join('  '), cx, curY, '600 38px Arial', stale ? '#ff453a' : '#c9ced6');
+    curY += 64;
+    if (stale) text('немає нових показань', cx, curY, '500 28px Arial', '#ff453a');
+    if (opt('fGraph')) {
+      var topY = 468, botY = 606, gx0 = W*0.15, gx1 = W*0.85, fromT = simNow-10800;
+      var pts = hist.filter(function(p){ return p[0]>=fromT; });
+      var mn = Math.min.apply(null, pts.map(function(p){return p[1];}).concat([LOW]));
+      var mx = Math.max.apply(null, pts.map(function(p){return p[1];}).concat([HIGH]));
+      var pad = (mx-mn)*0.15+5; mn-=pad; mx+=pad;
+      function X(t){ return gx0 + (t-fromT)/10800*(gx1-gx0); }
+      function Y(vv){ return botY - (vv-mn)/(mx-mn)*(botY-topY); }
+      dashed(gx0,gx1,Y(LOW),'#0d5c2e'); dashed(gx0,gx1,Y(HIGH),'#0d5c2e');
+      ctx.lineWidth=4;
+      for (var i=1;i<pts.length;i++){
+        if (pts[i][0]-pts[i-1][0] > 240) continue;
+        ctx.strokeStyle = opt('fColor') ? rangeColor(pts[i][1]) : gcol;
+        ctx.beginPath(); ctx.moveTo(X(pts[i-1][0]),Y(pts[i-1][1])); ctx.lineTo(X(pts[i][0]),Y(pts[i][1])); ctx.stroke();
+      }
+      ctx.fillStyle=gcol; ctx.beginPath(); ctx.arc(X(pts[pts.length-1][0]), Y(pts[pts.length-1][1]), 7, 0, 7); ctx.fill();
+    }
+    if (opt('fLoop')) text('IOB 1.4 | COB 32g | TBR 0.85', cx, H*0.802, '500 27px Arial', '#9aa0a6');
+    var fields = [];
+    if (opt('fSteps')) fields.push(['STEPS','8,432']);
+    if (opt('fFloors')) fields.push(['FLOORS','7']);
+    if (opt('fHr')) fields.push(['HR','72']);
+    if (opt('fBatt')) fields.push(['BATT','68%']);
+    if (opt('fNotif')) fields.push(['NOTIF','3/1']);
+    if (fields.length){
+      var x0=W*0.21, x1=W*0.79, slot=(x1-x0)/fields.length;
+      for (var j=0;j<fields.length;j++){
+        var fx = x0 + slot*(j+0.5);
+        text(fields[j][0], fx, H*0.852, '600 21px Arial', '#8a8d93');
+        text(fields[j][1], fx, H*0.905, '700 35px Arial', '#ffffff');
+      }
+    }
+    if (opt('fSteps')){
+      var bw = W*0.36, by = H*0.95;
+      ctx.fillStyle='#3a3f47'; ctx.fillRect(cx-bw/2, by, bw, 6);
+      ctx.fillStyle='#35d07f'; ctx.fillRect(cx-bw/2, by, bw*0.84, 6);
+    }
+  }
+  function addReading(){
+    var last = hist[hist.length-1][1];
+    var nv = Math.round(last + (rnd()-0.48)*7 + Math.sin(simNow/1700)*1.5);
+    hist.push([lastReadingT+60, nv]);
+    lastReadingT += 60;
+    if (hist.length>240) hist.shift();
+    pushLog.unshift(fmtClock(lastReadingT)+'  →  '+fmtVal(nv)+' '+(mmol?'mmol/L':'mg/dL'));
+    if (pushLog.length>6) pushLog.pop();
+    document.getElementById('log').innerHTML = pushLog.map(function(s){ return '<div>'+s+'</div>'; }).join('');
+  }
+  addReading();
+  setInterval(function(){
+    if (!playing) return;
+    simNow += 2; // ×60 прискорення: 2 ігрові секунди = 1 справжня секунда ×60 -> хід по 2с кожні ~33мс нижче
+    if (!opt('pushOff') && simNow - lastReadingT >= 60) addReading();
+    draw();
+  }, 33);
+  document.getElementById('playBtn').addEventListener('click', function(){
+    playing = !playing;
+    this.textContent = playing ? '⏸ Пауза' : '▶ Грати';
+  });
+  document.getElementById('tickBtn').addEventListener('click', function(){
+    simNow = lastReadingT + 60; addReading(); draw();
+  });
+  ['fFloors','fSteps','fHr','fBatt','fNotif','fDate','fGraph','fDelta','fAge','fLoop','fColor','fLowPower','pushOff'].forEach(function(id){
+    document.getElementById(id).addEventListener('change', draw);
+  });
+  document.getElementById('uMmol').addEventListener('click', function(){ mmol=true; this.classList.add('on'); document.getElementById('uMgdl').classList.remove('on'); draw(); });
+  document.getElementById('uMgdl').addEventListener('click', function(){ mmol=false; this.classList.add('on'); document.getElementById('uMmol').classList.remove('on'); draw(); });
+  draw();
+})();
+</script>
+</body>
+</html>

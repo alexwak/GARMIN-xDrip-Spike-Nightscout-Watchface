@@ -130,7 +130,7 @@ class FaceView extends WatchUi.WatchFace {
         // Glucose value with trend arrow beside it.
         var glucoseFont = (w >= 300) ? Graphics.FONT_NUMBER_TALL : Graphics.FONT_MEDIUM;
         var valueStr = hasData ? fmtValue(mgdl, mmol) : "--";
-        var glucoseY = cursorY + dc.getFontHeight(glucoseFont) * 0.42;
+        var glucoseY = cursorY + dc.getFontHeight(glucoseFont) * 0.56;
         centered(dc, cx, glucoseY, glucoseFont, valueStr, glucoseColor);
         if (hasData) {
             var halfW = dc.getTextWidthInPixels(valueStr, glucoseFont) / 2;
@@ -164,13 +164,13 @@ class FaceView extends WatchUi.WatchFace {
         }
 
         if (SugarConfig.getBool("ShowGraph", true) && (state["hist"] instanceof Array)) {
-            cursorY = drawGraph(dc, state, nowSec, cursorY + 4, h * 0.78);
+            cursorY = drawGraph(dc, state, nowSec, cursorY + 4, h * 0.765);
         }
 
         if (SugarConfig.getBool("ShowLoop", true)) {
             var loopStr = loopLine(state);
             if (loopStr.length() > 0) {
-                centered(dc, cx, h * 0.815, Graphics.FONT_TINY, loopStr, Graphics.COLOR_LT_GRAY);
+                centered(dc, cx, h * 0.802, Graphics.FONT_TINY, loopStr, Graphics.COLOR_LT_GRAY);
             }
         }
 
@@ -328,10 +328,10 @@ class FaceView extends WatchUi.WatchFace {
         if (fields.size() == 0) {
             return;
         }
-        var labelY = h * 0.865;
-        var valueY = h * 0.925;
-        var x0 = w * 0.18;
-        var x1 = w * 0.82;
+        var labelY = h * 0.85;
+        var valueY = h * 0.902;
+        var x0 = w * 0.21;
+        var x1 = w * 0.79;
         var slot = (x1 - x0) / fields.size();
         for (var i = 0; i < fields.size(); i++) {
             var fx = x0 + slot * (i + 0.5);
@@ -346,8 +346,8 @@ class FaceView extends WatchUi.WatchFace {
             if (steps != null && goal != null && goal > 0) {
                 var frac = steps.toFloat() / goal;
                 if (frac > 1) { frac = 1; }
-                var barW = Math.round(w * 0.44).toNumber();
-                var barY = Math.round(h * 0.965).toNumber();
+                var barW = Math.round(w * 0.36).toNumber();
+                var barY = Math.round(h * 0.948).toNumber();
                 dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_BLACK);
                 dc.fillRectangle(cx - barW / 2, barY, barW, 3);
                 dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_BLACK);
